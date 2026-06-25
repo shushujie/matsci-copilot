@@ -13,6 +13,9 @@ venv/
 dist/
 build/
 
+# Chroma vector store
+backend/chroma_db/
+
 # Node
 node_modules/
 frontend/dist/

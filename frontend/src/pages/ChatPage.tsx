@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
 import { Send } from 'lucide-react'
+import SourcePanel, { Source } from '../components/SourcePanel'
 
 interface Message {
   role: 'user' | 'assistant'
   content: string
+  sources?: Source[]
 }
 
 export default function ChatPage() {
@@ -11,6 +13,7 @@ export default function ChatPage() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const sessionIdRef = useRef<string>(crypto.randomUUID())
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -29,10 +32,13 @@ export default function ChatPage() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userMessage }),
+        body: JSON.stringify({ message: userMessage, session_id: sessionIdRef.current }),
       })
       const data = await res.json()
-      setMessages(prev => [...prev, { role: 'assistant', content: data.answer }])
+      setMessages(prev => [
+        ...prev,
+        { role: 'assistant', content: data.answer, sources: data.sources },
+      ])
     } catch {
       setMessages(prev => [
         ...prev,
@@ -66,6 +72,7 @@ export default function ChatPage() {
               }`}
             >
               {msg.content}
+              {msg.role === 'assistant' && msg.sources && <SourcePanel sources={msg.sources} />}
             </div>
           </div>
         ))}
